@@ -1,0 +1,64 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+#define SUBJECTS 5
+#define MAX_NAME 50
+#define MAX_STUDENTS 50
+
+struct Student {
+    int roll;
+    char name[MAX_NAME];
+    int marks[SUBJECTS];
+    int total;
+    float average;
+    char grade;
+};
+
+// Function to calculate total, average, and grade
+void calculateResults(struct Student *s) {
+    s->total = 0;
+    for (int i = 0; i < SUBJECTS; i++)
+        s->total += s->marks[i];
+
+    s->average = s->total / (float)SUBJECTS;
+
+    // Compact grade calculation
+    s->grade = (s->average >= 90) ? 'A' :
+               (s->average >= 75) ? 'B' :
+               (s->average >= 60) ? 'C' :
+               (s->average >= 40) ? 'D' : 'F';
+}
+
+int main() {
+    struct Student s[MAX_STUDENTS];
+    int n;
+    FILE *fp;
+    char filename[100];
+
+    printf("Enter student file name (e.g., intro.txt): ");
+    scanf("%s", filename);
+
+    fp = fopen(filename, "r");
+    if (!fp) {
+        printf("Error: Cannot open file %s\n", filename);
+        return 1;
+    }
+
+    fscanf(fp, "%d", &n);
+    for (int i = 0; i < n; i++) {
+        fscanf(fp, "%d %s", &s[i].roll, s[i].name);
+        for (int j = 0; j < SUBJECTS; j++)
+            fscanf(fp, "%d", &s[i].marks[j]);
+        calculateResults(&s[i]);
+    }
+    fclose(fp);
+
+    printf("\n--- Students Result ---\n");
+    printf("Roll\tName\t\tTotal\tAverage\tGrade\n");
+    printf("----------------------------------------------\n");
+    for (int i = 0; i < n; i++)
+        printf("%d\t%-10s\t%d\t%.2f\t%c\n",
+               s[i].roll, s[i].name, s[i].total, s[i].average, s[i].grade);
+
+    return 0;
+}
